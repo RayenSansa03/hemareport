@@ -1,0 +1,7 @@
+medmnist>=3.0.2
+numpy
+pandas
+matplotlib
+pillow
+python-dotenv
+huggingface_hub

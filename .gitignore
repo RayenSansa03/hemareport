@@ -1,0 +1,22 @@
+# raw data and weights
+data/raw/
+*.npz
+*.pt
+*.safetensors
+*.bin
+
+# secrets and personal notes
+.env
+personal_notes.md
+
+# training checkpoints
+checkpoints/
+outputs/
+runs/
+wandb/
+
+# python / notebooks
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
