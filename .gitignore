@@ -1,5 +1,7 @@
 # raw data and weights
 data/raw/
+data/images/
+data/reports/tmp/
 *.npz
 *.pt
 *.safetensors

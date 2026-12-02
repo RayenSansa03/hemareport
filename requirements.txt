@@ -5,3 +5,5 @@ matplotlib
 pillow
 python-dotenv
 huggingface_hub
+google-genai
+pydantic
