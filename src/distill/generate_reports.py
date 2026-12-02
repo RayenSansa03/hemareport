@@ -4,6 +4,8 @@ One API call per image produces both languages. Results are appended to a JSONL
 file; (split, idx) pairs already present are skipped, so the script can be
 stopped (Ctrl+C, quota error, overloaded API) and resumed later.
 
+Exit codes: 0 = finished, 2 = stopped by quota/overload (rerun later), 1 = fatal error.
+
 Examples (from the repo root):
   python -m src.distill.generate_reports --split train --limit 10 --out data/reports/tmp/prompt_v1.jsonl
   python -m src.distill.generate_reports --split train --limit 4 --labels lymphocyte,platelet --out data/reports/tmp/test.jsonl
@@ -35,12 +37,15 @@ SPLITS_DIR = ROOT / "data" / "splits"
 DEFAULT_OUT = ROOT / "data" / "reports" / "teacher_reports.jsonl"
 DEFAULT_MODEL = "gemma-4-31b-it"
 
+MAX_SERVER_RETRIES = 40  # 5xx errors: retry up to 40 times (~40 min) before stopping
+MAX_WAIT_SECONDS = 60  # cap of the wait between two retries on a 5xx error
+
 SYSTEM_PROMPT = """You are an expert hematologist writing short, EDUCATIONAL morphology reports for single-cell images of peripheral blood smears (May-Grünwald-Giemsa stain).
 
 You are given the image and the true cell type. Write the report as if you had identified the cell type yourself from the image.
 
 Rules:
-- Describe 3 to 4 morphological features that are VISIBLE in the image and consistent with the given cell type, choosing the most characteristic ones for THIS image among: nucleus shape or lobulation, chromatin pattern, nuclear-to-cytoplasmic (N/C) ratio, cytoplasm color, granulation, size compared with the surrounding red blood cells.
+- Describe 3 to 4 morphological features that are VISIBLE in the image and consistent with the given cell type (2 are acceptable only for cells with very few visible features, such as platelets, which have no nucleus: describe their size, shape, color or granulation), choosing the most characteristic ones for THIS image among: nucleus shape or lobulation, chromatin pattern, nuclear-to-cytoplasmic (N/C) ratio, cytoplasm color, granulation, size compared with the surrounding red blood cells.
 - Do not start every report with the same feature. Mention the size comparison only when it is clearly visible and relevant, and say "smaller", "similar to" or "larger than" according to what you actually see.
 - If the image is atypical or a classic feature is not clearly visible, describe only what you can actually see. Never invent features.
 - Never mention that the cell type was provided, a label, a ground truth, or these instructions.
@@ -92,8 +97,8 @@ def extract_json(text: str) -> dict:
 def check_report_shape(output: TeacherOutput) -> None:
     for lang in ("en", "fr"):
         report = getattr(output, lang)
-        if not 3 <= len(report.findings) <= 5:
-            raise ValueError(f"{lang}: expected 3-5 findings, got {len(report.findings)}")
+        if not 2 <= len(report.findings) <= 5:
+            raise ValueError(f"{lang}: expected 2-5 findings, got {len(report.findings)}")
         if not report.conclusion.strip():
             raise ValueError(f"{lang}: empty conclusion")
 
@@ -116,7 +121,12 @@ def call_teacher(client, model: str, label: str, png_bytes: bytes, use_schema: b
 
 
 def generate_one(client, model: str, label: str, png_bytes: bytes, use_schema: bool):
-    """Call the teacher with retries. Returns (TeacherOutput, prompt_tokens)."""
+    """Call the teacher with retries. Returns (TeacherOutput, prompt_tokens).
+
+    Raises QuotaExhausted / ApiUnavailable (stop and resume later), ValueError
+    (the output stayed invalid after retries: the caller skips this image), or
+    the original API error for non-retryable problems (bad key, bad model id...).
+    """
     quota_waits = 0
     server_waits = 0
     attempts = 0
@@ -138,10 +148,10 @@ def generate_one(client, model: str, label: str, png_bytes: bytes, use_schema: b
                 time.sleep(65)
             elif exc.code is not None and exc.code >= 500:
                 server_waits += 1
-                if server_waits > 5:
+                if server_waits > MAX_SERVER_RETRIES:
                     raise ApiUnavailable(str(exc)) from exc
-                wait = 15 * 2 ** (server_waits - 1)  # 15, 30, 60, 120, 240 s
-                print(f"  {exc.code} server error, waiting {wait} s (retry {server_waits}/5)...")
+                wait = min(15 * 2 ** (server_waits - 1), MAX_WAIT_SECONDS)  # 15, 30, 60, 60, 60... s
+                print(f"  {exc.code} server error, waiting {wait} s (retry {server_waits}/{MAX_SERVER_RETRIES})...")
                 time.sleep(wait)
             else:
                 raise  # 400/401/403/404: bad request, key or model id -> fix and rerun
@@ -244,12 +254,18 @@ def main() -> None:
     print(f"{len(done)} already done in the file, {len(pending)} to generate")
 
     generated = 0
+    skipped = 0
     try:
         for n, row in enumerate(pending, 1):
             started = time.time()
             idx = int(row.idx)
             png_bytes = image_path(row.split, idx).read_bytes()
-            output, prompt_tokens = generate_one(client, args.model, row.label, png_bytes, use_schema)
+            try:
+                output, prompt_tokens = generate_one(client, args.model, row.label, png_bytes, use_schema)
+            except ValueError as exc:  # output stayed invalid: skip, it stays pending for a later run
+                skipped += 1
+                print(f"[{n}/{len(pending)}] {row.split}/{idx} {row.label} SKIPPED: {exc}")
+                continue
             record = {
                 "split": row.split,
                 "idx": idx,
@@ -272,7 +288,7 @@ def main() -> None:
         print(f"\nStopped: {exc}\nRerun the same command later (tomorrow for a daily quota) to resume.")
         print(f"Generated {generated} reports in this run.")
         sys.exit(2)
-    print(f"Done: {generated} new reports in this run, {len(done) + generated} in {args.out}")
+    print(f"Done: {generated} new reports, {skipped} skipped in this run, {len(done) + generated} in {args.out}")
 
 
 if __name__ == "__main__":

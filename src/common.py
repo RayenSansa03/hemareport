@@ -87,6 +87,11 @@ def parse_label(text: str) -> str:
     return "unknown"
 
 
+def classes_in_text(text: str) -> set:
+    """Return the set of canonical classes mentioned in a text (English or French names)."""
+    flat_text = _normalize(text or "")
+    return {_ALIASES[alias] for alias in _ALIASES_SORTED if alias in flat_text}
+
 if __name__ == "__main__":
     assert parse_label("LABEL: neutrophil\nFINDINGS:\n- ...") == "neutrophil"
     assert parse_label("label: Immature Granulocyte\n...") == "immature_granulocyte"
