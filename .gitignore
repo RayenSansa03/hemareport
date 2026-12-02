@@ -21,4 +21,4 @@ wandb/
 __pycache__/
 *.pyc
 .venv/
-.ipynb_checkpoints/
+.ipynb_checkpoints/hemareport_images.zip
