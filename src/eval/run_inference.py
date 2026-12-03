@@ -3,8 +3,8 @@
 Usage (from the repo root, on a GPU machine such as Colab):
   python -m src.eval.run_inference --model-id Qwen/Qwen3.5-2B --name zeroshot_qwen35_2b \
       --lang en --out-dir results/preds
-  python -m src.eval.run_inference --model-id Qwen/Qwen3.5-2B --name zeroshot_qwen35_2b \
-      --lang en --limit 5 --out-dir results/tmp
+  python -m src.eval.run_inference --model-id google/medgemma-1.5-4b-it \
+      --name zeroshot_medgemma15_4b --lang en --quant 4bit --batch-size 4 --out-dir results/preds
 
 Writes <out-dir>/<name>_<lang>.jsonl (one line per image). If the file already
 exists, images already processed are skipped, so a cut session can be resumed.
@@ -32,14 +32,39 @@ def clean_output(text: str) -> str:
     return text.strip()
 
 
-def load_model(model_id: str, dtype_name: str):
+def load_model(model_id: str, dtype_name: str, quant: str, compute_dtype_name: str):
     import torch
-    from transformers import AutoModelForMultimodalLM, AutoProcessor
+    import transformers
+    from transformers import AutoProcessor
 
-    dtype = {"fp16": torch.float16, "bf16": torch.bfloat16, "fp32": torch.float32}[dtype_name]
+    dtypes = {"fp16": torch.float16, "bf16": torch.bfloat16, "fp32": torch.float32}
+    kwargs = {"dtype": dtypes[dtype_name], "device_map": "auto"}
+    if quant == "4bit":
+        from transformers import BitsAndBytesConfig
+
+        kwargs["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=dtypes[compute_dtype_name],
+        )
+
     processor = AutoProcessor.from_pretrained(model_id)
     processor.tokenizer.padding_side = "left"  # required for batched generation
-    model = AutoModelForMultimodalLM.from_pretrained(model_id, dtype=dtype, device_map="auto")
+
+    # Model cards disagree on the class to use, so try both.
+    model, last_error = None, None
+    for class_name in ("AutoModelForMultimodalLM", "AutoModelForImageTextToText"):
+        model_class = getattr(transformers, class_name, None)
+        if model_class is None:
+            continue
+        try:
+            model = model_class.from_pretrained(model_id, **kwargs)
+            print("loaded with", class_name)
+            break
+        except (ValueError, KeyError) as error:
+            last_error = error
+    if model is None:
+        raise RuntimeError(f"Could not load {model_id}: {last_error}")
     model.eval()
     return processor, model
 
@@ -86,7 +111,11 @@ def main() -> None:
     parser.add_argument("--split", default="test")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--batch-size", type=int, default=8)
-    parser.add_argument("--dtype", choices=["fp16", "bf16", "fp32"], default="fp16")
+    parser.add_argument("--dtype", choices=["fp16", "bf16", "fp32"], default="fp16",
+                        help="dtype of the (non-quantized) weights")
+    parser.add_argument("--quant", choices=["none", "4bit"], default="none")
+    parser.add_argument("--compute-dtype", choices=["fp16", "bf16", "fp32"], default="fp16",
+                        help="compute dtype used with --quant 4bit")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "results" / "preds")
     args = parser.parse_args()
 
@@ -97,12 +126,13 @@ def main() -> None:
     done = load_done(out_path)
     table = load_table(args.split, args.limit)
     pending = [(r.split, int(r.idx), r.label) for r in table.itertuples() if (r.split, int(r.idx)) not in done]
-    print(f"model={args.model_id} lang={args.lang} dtype={args.dtype} out={out_path}")
+    print(f"model={args.model_id} lang={args.lang} dtype={args.dtype} quant={args.quant} "
+          f"compute={args.compute_dtype} out={out_path}")
     print(f"{len(done)} already done, {len(pending)} to process")
     if not pending:
         return
 
-    processor, model = load_model(args.model_id, args.dtype)
+    processor, model = load_model(args.model_id, args.dtype, args.quant, args.compute_dtype)
     prompt = PROMPTS[args.lang]
 
     for start in range(0, len(pending), args.batch_size):
@@ -119,6 +149,7 @@ def main() -> None:
                 record = {
                     "split": split, "idx": idx, "label": label, "lang": args.lang,
                     "model_id": args.model_id, "name": args.name,
+                    "quant": args.quant, "dtype": args.dtype,
                     "output": text, "pred": parse_label(text),
                     "seconds": round(seconds_per_image, 2),
                 }
