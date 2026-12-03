@@ -149,6 +149,12 @@ def main() -> None:
         except torch.cuda.OutOfMemoryError:
             raise SystemExit("CUDA out of memory: rerun with a smaller --batch-size (4, 2 or 1).")
         seconds_per_image = (time.time() - started) / len(batch)
+        if not any(text.strip() for text in outputs):
+            raise SystemExit(
+                "All outputs of this batch are empty (probably an fp16 overflow). "
+                "Rerun with --dtype fp32 --compute-dtype fp32. Nothing was written for this batch."
+            )
+      
         with out_path.open("a", encoding="utf-8") as f:
             for (split, idx, label), text in zip(batch, outputs):
                 record = {
