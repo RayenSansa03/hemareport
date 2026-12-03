@@ -76,7 +76,12 @@ def generate_batch(processor, model, images: list, prompt: str) -> list:
     text = processor.apply_chat_template(
         messages, add_generation_prompt=True, tokenize=False, enable_thinking=False
     )
-    inputs = processor(text=[text] * len(images), images=images, padding=True, return_tensors="pt")
+    texts = [text] * len(images)
+    try:
+        inputs = processor(text=texts, images=images, padding=True, return_tensors="pt")
+    except ValueError:
+        # Gemma-style processors expect one list of images per prompt
+        inputs = processor(text=texts, images=[[image] for image in images], padding=True, return_tensors="pt")
     inputs = inputs.to(model.device, model.dtype)
     with torch.inference_mode():
         output_ids = model.generate(**inputs, max_new_tokens=MAX_NEW_TOKENS, do_sample=False)
