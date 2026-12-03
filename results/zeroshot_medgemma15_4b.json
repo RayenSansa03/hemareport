@@ -1,0 +1,136 @@
+{
+  "model": "MedGemma 1.5 4B zero-shot (4-bit)",
+  "params": "4B",
+  "headline_lang": "en",
+  "en": {
+    "n": 400,
+    "accuracy": 0.125,
+    "macro_f1": 0.02783964365256125,
+    "unknown_rate": 0.0,
+    "report_consistency": 0.905,
+    "per_class_f1": {
+      "basophil": 0.22271714922049,
+      "eosinophil": 0.0,
+      "erythroblast": 0.0,
+      "immature_granulocyte": 0.0,
+      "lymphocyte": 0.0,
+      "monocyte": 0.0,
+      "neutrophil": 0.0,
+      "platelet": 0.0
+    },
+    "confusion_matrix": {
+      "labels": [
+        "basophil",
+        "eosinophil",
+        "erythroblast",
+        "immature_granulocyte",
+        "lymphocyte",
+        "monocyte",
+        "neutrophil",
+        "platelet",
+        "unknown"
+      ],
+      "matrix": [
+        [
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          49,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  }
+}

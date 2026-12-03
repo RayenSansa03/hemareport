@@ -1,0 +1,136 @@
+{
+  "model": "ResNet-18 (full train)",
+  "params": "11M",
+  "headline_lang": "en",
+  "en": {
+    "n": 400,
+    "accuracy": 0.9975,
+    "macro_f1": 0.9974997499749976,
+    "unknown_rate": 0.0,
+    "report_consistency": 0.0,
+    "per_class_f1": {
+      "basophil": 1.0,
+      "eosinophil": 1.0,
+      "erythroblast": 1.0,
+      "immature_granulocyte": 0.9900990099009901,
+      "lymphocyte": 1.0,
+      "monocyte": 1.0,
+      "neutrophil": 0.98989898989899,
+      "platelet": 1.0
+    },
+    "confusion_matrix": {
+      "labels": [
+        "basophil",
+        "eosinophil",
+        "erythroblast",
+        "immature_granulocyte",
+        "lymphocyte",
+        "monocyte",
+        "neutrophil",
+        "platelet",
+        "unknown"
+      ],
+      "matrix": [
+        [
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          49,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          50,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  }
+}
