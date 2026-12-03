@@ -24,3 +24,4 @@ __pycache__/
 .ipynb_checkpoints/
 hemareport_images.zip
 data/sft/
+data/reports/
