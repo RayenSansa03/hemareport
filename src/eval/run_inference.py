@@ -46,6 +46,8 @@ def load_model(model_id: str, dtype_name: str, quant: str, compute_dtype_name: s
             load_in_4bit=True,
             bnb_4bit_quant_type="nf4",
             bnb_4bit_compute_dtype=dtypes[compute_dtype_name],
+            # keep the vision encoder and projector at full precision
+            llm_int8_skip_modules=["vision_tower", "multi_modal_projector", "lm_head"],
         )
 
     processor = AutoProcessor.from_pretrained(model_id)
