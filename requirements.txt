@@ -9,3 +9,5 @@ google-genai
 pydantic
 scikit-learn
 datasets
+
+bert-score

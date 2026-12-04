@@ -1,0 +1,22 @@
+{
+  "HemaReport": {
+    "en": {
+      "n": 160,
+      "bertscore_f1": 0.982
+    },
+    "fr": {
+      "n": 160,
+      "bertscore_f1": 0.9556
+    }
+  },
+  "Qwen3.5-2B zero-shot": {
+    "en": {
+      "n": 160,
+      "bertscore_f1": 0.8975
+    },
+    "fr": {
+      "n": 160,
+      "bertscore_f1": 0.7627
+    }
+  }
+}
