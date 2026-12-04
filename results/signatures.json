@@ -1,0 +1,166 @@
+{
+  "en": {
+    "basophil": [
+      "dark purple",
+      "large dark",
+      "obscured by",
+      "partially obscured",
+      "coarse granules",
+      "purple coarse",
+      "nucleus is partially",
+      "purple granules"
+    ],
+    "eosinophil": [
+      "nucleus is bilobed",
+      "is bilobed with",
+      "large bright",
+      "red granules",
+      "orange red",
+      "bright orange",
+      "bilobed with condensed",
+      "with condensed chromatin"
+    ],
+    "erythroblast": [
+      "is basophilic",
+      "it features a",
+      "cells it features",
+      "features a high",
+      "large round",
+      "shows dense",
+      "a basophilic",
+      "the cytoplasm has"
+    ],
+    "immature_granulocyte": [
+      "relatively fine",
+      "primary granules",
+      "chromatin pattern the",
+      "pattern the cytoplasm",
+      "shows a",
+      "fine and immature",
+      "immature chromatin",
+      "somewhat irregular"
+    ],
+    "lymphocyte": [
+      "nucleus is round",
+      "size to the",
+      "similar in size",
+      "is similar in",
+      "in size to",
+      "cell is similar",
+      "is a",
+      "thin rim of"
+    ],
+    "monocyte": [
+      "is abundant",
+      "grayish blue",
+      "a grayish",
+      "appears somewhat",
+      "abundant and",
+      "blue hue",
+      "pattern appears",
+      "the chromatin"
+    ],
+    "neutrophil": [
+      "fine neutral",
+      "cytoplasm contains fine",
+      "neutral colored granules",
+      "colored granules the",
+      "nucleus is multi",
+      "multi lobed with",
+      "is multi lobed",
+      "lobed with dense"
+    ],
+    "platelet": [
+      "a small",
+      "appears as a",
+      "it appears as",
+      "small purple",
+      "smaller than the",
+      "cells it appears",
+      "very small compared",
+      "small compared to"
+    ]
+  },
+  "fr": {
+    "basophil": [
+      "masqué par",
+      "pourpres foncées",
+      "partiellement masqué",
+      "et grossières",
+      "granulations pourpres",
+      "foncées et",
+      "noyau est partiellement",
+      "par la"
+    ],
+    "eosinophil": [
+      "rouge orangé",
+      "granulations rouge",
+      "noyau est bilobé",
+      "est bilobé avec",
+      "bilobé avec une",
+      "nombreuses grandes granulations",
+      "de nombreuses grandes",
+      "une chromatine condensée"
+    ],
+    "erythroblast": [
+      "elle présente un",
+      "environnants elle présente",
+      "est basophile",
+      "cytoplasme présente une",
+      "le cytoplasme présente",
+      "volumineux rond",
+      "un rapport nucléo",
+      "présente un rapport"
+    ],
+    "immature_granulocyte": [
+      "immature le",
+      "et immature",
+      "granulations primaires",
+      "fine et",
+      "relativement fine",
+      "une chromatine relativement",
+      "chromatine fine",
+      "primaires visibles"
+    ],
+    "lymphocyte": [
+      "taille similaire aux",
+      "est de taille",
+      "de taille similaire",
+      "cellule est de",
+      "similaire aux globules",
+      "mince liseré",
+      "un mince",
+      "bleu pâle"
+    ],
+    "monocyte": [
+      "est abondant",
+      "forme irrégulière",
+      "abondant avec une",
+      "une teinte",
+      "teinte bleu",
+      "irrégulière et",
+      "bleu gris",
+      "nettement plus grande"
+    ],
+    "neutrophil": [
+      "neutre la cellule",
+      "fines granulations de",
+      "granulations de couleur",
+      "de couleur neutre",
+      "couleur neutre la",
+      "contient de fines",
+      "de fines granulations",
+      "plurilobé avec"
+    ],
+    "platelet": [
+      "un petit fragment",
+      "comme un petit",
+      "apparaît comme un",
+      "elle apparaît comme",
+      "de noyau",
+      "en violet",
+      "coloré en",
+      "plus petite que"
+    ]
+  }
+}

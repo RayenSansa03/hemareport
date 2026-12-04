@@ -1,0 +1,42 @@
+{
+  "HemaReport": {
+    "en": {
+      "n": 400,
+      "true_class_coverage": 0.7031,
+      "coverage_when_correct": 0.7288,
+      "coverage_when_wrong": 0.0859,
+      "predicted_class_coverage_when_wrong": 0.6797,
+      "report_only_accuracy": 0.845,
+      "report_matches_label_line": 0.87
+    },
+    "fr": {
+      "n": 400,
+      "true_class_coverage": 0.7694,
+      "coverage_when_correct": 0.809,
+      "coverage_when_wrong": 0.0536,
+      "predicted_class_coverage_when_wrong": 0.5952,
+      "report_only_accuracy": 0.87,
+      "report_matches_label_line": 0.9075
+    }
+  },
+  "Qwen3.5-2B zero-shot": {
+    "en": {
+      "n": 400,
+      "true_class_coverage": 0.1144,
+      "coverage_when_correct": 0.1362,
+      "coverage_when_wrong": 0.0968,
+      "predicted_class_coverage_when_wrong": 0.0822,
+      "report_only_accuracy": 0.2525,
+      "report_matches_label_line": 0.285
+    },
+    "fr": {
+      "n": 400,
+      "true_class_coverage": 0.0275,
+      "coverage_when_correct": 0.0268,
+      "coverage_when_wrong": 0.0285,
+      "predicted_class_coverage_when_wrong": 0.0147,
+      "report_only_accuracy": 0.1125,
+      "report_matches_label_line": 0.0775
+    }
+  }
+}
