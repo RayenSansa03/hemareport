@@ -1,0 +1,268 @@
+{
+  "model": "HemaReport (QLoRA)",
+  "params": "2B",
+  "headline_lang": "en",
+  "en": {
+    "n": 400,
+    "accuracy": 0.96,
+    "macro_f1": 0.9604423611838322,
+    "unknown_rate": 0.0,
+    "report_consistency": 1.0,
+    "per_class_f1": {
+      "basophil": 0.98989898989899,
+      "eosinophil": 1.0,
+      "erythroblast": 0.9795918367346939,
+      "immature_granulocyte": 0.9038461538461539,
+      "lymphocyte": 0.9320388349514563,
+      "monocyte": 0.9090909090909091,
+      "neutrophil": 0.9690721649484536,
+      "platelet": 1.0
+    },
+    "confusion_matrix": {
+      "labels": [
+        "basophil",
+        "eosinophil",
+        "erythroblast",
+        "immature_granulocyte",
+        "lymphocyte",
+        "monocyte",
+        "neutrophil",
+        "platelet",
+        "unknown"
+      ],
+      "matrix": [
+        [
+          49,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          48,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          47,
+          0,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          48,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          4,
+          45,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          47,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          50,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "fr": {
+    "n": 400,
+    "accuracy": 0.9475,
+    "macro_f1": 0.9480174128412742,
+    "unknown_rate": 0.0,
+    "report_consistency": 1.0,
+    "per_class_f1": {
+      "basophil": 0.9690721649484536,
+      "eosinophil": 0.98989898989899,
+      "erythroblast": 0.9696969696969697,
+      "immature_granulocyte": 0.8761904761904762,
+      "lymphocyte": 0.9320388349514563,
+      "monocyte": 0.8979591836734694,
+      "neutrophil": 0.9591836734693877,
+      "platelet": 0.9900990099009901
+    },
+    "confusion_matrix": {
+      "labels": [
+        "basophil",
+        "eosinophil",
+        "erythroblast",
+        "immature_granulocyte",
+        "lymphocyte",
+        "monocyte",
+        "neutrophil",
+        "platelet",
+        "unknown"
+      ],
+      "matrix": [
+        [
+          47,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          49,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          48,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          46,
+          0,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          48,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          4,
+          44,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          1,
+          47,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          50,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "en_fr_agreement": 0.9775
+}
