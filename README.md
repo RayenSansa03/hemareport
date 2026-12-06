@@ -114,6 +114,13 @@ python -m src.eval.benchmark_table
 
 Training, ablation, merge and generation run in the numbered notebooks of [`notebooks/`](notebooks/) on a Kaggle T4 (free tier, Internet on, a Hugging Face token stored as a Kaggle secret).
 
+## License
+
+- **Code:** Apache License 2.0 (see `LICENSE`).
+- **Model weights:** Apache 2.0, derived from Qwen3.5-2B (Apache 2.0).
+- **Images:** BloodMNIST, part of MedMNIST v2, CC BY 4.0 (attribution below).
+- **Dataset of reports:** CC BY 4.0. The training reports were generated with Gemma 4 through the Gemini API, whose Additional Terms of Service apply to that generation (version effective March 23, 2026, read on December 6, 2026). Those terms forbid building models that compete with the service and any clinical or medical-advice use. HemaReport is a research model for another purpose and is likewise not for clinical use.
+
 ## Acknowledgements and citations
 
 - BloodMNIST is part of MedMNIST v2: J. Yang et al., *MedMNIST v2 - A large-scale lightweight benchmark for 2D and 3D biomedical image classification*, Scientific Data, 2023. The images come from A. Acevedo et al., *A dataset of microscopic peripheral blood cell images for development of automatic recognition systems*, Data in Brief, 2020 (CC BY 4.0).
