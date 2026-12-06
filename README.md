@@ -59,7 +59,7 @@ How to read it:
 
 Main findings:
 
-1. **General models fail out of the box.** Qwen3.5-2B zero-shot reaches 44.5% (EN) and 59.5% (FR) and rarely follows the format. MedGemma 1.5 4B (4-bit) reaches 12.5% and predicts basophil for almost every image.
+1. **General models fail out of the box.** Qwen3.5-2B zero-shot reaches 44.5% (EN) and 59.5% (FR) and rarely follows the format. MedGemma 1.5 4B (4-bit) reaches 12.5% and predicts basophil for almost every image (399 of 400); this reflects this setup (4-bit weights, the shared prompt, English only), not the best this model can do. See `notebooks/03_baselines.ipynb`.
 2. **1,200 training images are enough to learn the task.** QLoRA fine-tuning reaches 96.0% (EN) and 94.8% (FR), with 100% consistent reports and no unparseable answer.
 3. **Training the vision tower matters.** Freezing it drops accuracy to 91.0% / 90.5% (paired McNemar test: p = 1.1e-05 in EN, p = 0.0015 in FR).
 4. **The deployed model is the merged 16-bit version**: 94.3% (EN) / 93.8% (FR). The drop against the 4-bit adapter is not statistically significant (p = 0.118 EN, p = 0.424 FR). Most of it comes from monocytes (39/50 correct in EN against 45/50).
