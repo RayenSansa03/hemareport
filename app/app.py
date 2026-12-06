@@ -1,4 +1,4 @@
-﻿"""HemaReport demo: precomputed examples + live inference. Research / education only."""
+"""HemaReport demo: precomputed examples + live inference. Research / education only."""
 import json
 import os
 import sys
@@ -18,6 +18,13 @@ try:
     load_dotenv(HERE.parent / ".env")
 except ImportError:
     pass
+
+try:
+    import spaces
+    gpu = spaces.GPU(duration=120)  # ZeroGPU: GPU only while this function runs
+except ImportError:  # local run or plain CPU environment
+    def gpu(fn):
+        return fn
 
 MODEL_ID = os.environ.get("MODEL_ID", "rayensn/hemareport-qwen35-2b-merged")
 HF_TOKEN = os.environ.get("HF_TOKEN")
@@ -60,6 +67,7 @@ def load_model():
     return model, processor
 
 
+@gpu
 def run_live(image, lang):
     if image is None:
         return "Upload an image first.", ""
@@ -80,6 +88,12 @@ def run_live(image, lang):
     answer = processor.batch_decode(generated, skip_special_tokens=True)[0].strip()
     return f"**Predicted class:** {parse_label(answer)}", answer
 
+
+if os.environ.get("SPACE_ID"):  # on a Space: load at startup so the first click is fast
+    try:
+        load_model()
+    except Exception as exc:
+        print("model preload failed:", type(exc).__name__, exc)
 
 with gr.Blocks(title="HemaReport") as demo:
     gr.Markdown("# HemaReport: blood cell classification + short morphology report (EN / FR)")
