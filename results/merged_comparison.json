@@ -1,0 +1,92 @@
+{
+  "a": "hemareport",
+  "b": "hemareport_merged16",
+  "en": {
+    "n": 400,
+    "accuracy_a": 0.96,
+    "accuracy_b": 0.9425,
+    "both_right": 373,
+    "only_a_right": 11,
+    "only_b_right": 4,
+    "both_wrong": 12,
+    "mcnemar_p": 0.118469,
+    "per_class_correct_a_b": {
+      "basophil": [
+        49,
+        48
+      ],
+      "eosinophil": [
+        50,
+        49
+      ],
+      "erythroblast": [
+        48,
+        47
+      ],
+      "immature_granulocyte": [
+        47,
+        49
+      ],
+      "lymphocyte": [
+        48,
+        48
+      ],
+      "monocyte": [
+        45,
+        39
+      ],
+      "neutrophil": [
+        47,
+        47
+      ],
+      "platelet": [
+        50,
+        50
+      ]
+    }
+  },
+  "fr": {
+    "n": 400,
+    "accuracy_a": 0.9475,
+    "accuracy_b": 0.9375,
+    "both_right": 370,
+    "only_a_right": 9,
+    "only_b_right": 5,
+    "both_wrong": 16,
+    "mcnemar_p": 0.42395,
+    "per_class_correct_a_b": {
+      "basophil": [
+        47,
+        44
+      ],
+      "eosinophil": [
+        49,
+        49
+      ],
+      "erythroblast": [
+        48,
+        47
+      ],
+      "immature_granulocyte": [
+        46,
+        50
+      ],
+      "lymphocyte": [
+        48,
+        48
+      ],
+      "monocyte": [
+        44,
+        40
+      ],
+      "neutrophil": [
+        47,
+        47
+      ],
+      "platelet": [
+        50,
+        50
+      ]
+    }
+  }
+}
