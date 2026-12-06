@@ -36,15 +36,15 @@ The same image with the French prompt returns the same class and a report in Fre
 
 Test set: 400 images never seen during training (50 per class), identical prompts for every model, greedy decoding, 200 new tokens. 160 of the test images also have a teacher reference report.
 
-| Model | Params | Accuracy EN | Accuracy FR | Unknown EN / FR | Report consistency EN / FR | EN/FR agreement |
-|---|---|---|---|---|---|---|
-| ResNet-18 (1,200 images) | 11M | 0.980 | - | - | - | - |
-| ResNet-18 (full train) | 11M | 0.998 | - | - | - | - |
-| Qwen3.5-2B zero-shot | 2B | 0.445 | 0.595 | 0.0% / 0.0% | 0.01 / 0.54 | 0.438 |
-| MedGemma 1.5 4B zero-shot (4-bit) | 4B | 0.125 | - | 0.0% / - | 0.91 / - | - |
-| HemaReport (frozen vision) | 2B | 0.910 | 0.905 | 0.0% / 0.0% | 1.00 / 1.00 | 0.965 |
-| HemaReport (QLoRA) | 2B | 0.960 | 0.948 | 0.0% / 0.0% | 1.00 / 1.00 | 0.978 |
-| **HemaReport (merged 16-bit)** (deployed) | 2B | 0.943 | 0.938 | 0.0% / 0.0% | 1.00 / 1.00 | 0.983 |
+| Model                                     | Params | Accuracy EN | Accuracy FR | Unknown EN / FR | Report consistency EN / FR | EN/FR agreement |
+| ----------------------------------------- | ------ | ----------- | ----------- | --------------- | -------------------------- | --------------- |
+| ResNet-18 (1,200 images)                  | 11M    | 0.980       | -           | -               | -                          | -               |
+| ResNet-18 (full train)                    | 11M    | 0.998       | -           | -               | -                          | -               |
+| Qwen3.5-2B zero-shot                      | 2B     | 0.445       | 0.595       | 0.0% / 0.0%     | 0.01 / 0.54                | 0.438           |
+| MedGemma 1.5 4B zero-shot (4-bit)         | 4B     | 0.125       | -           | 0.0% / -        | 0.91 / -                   | -               |
+| HemaReport (frozen vision)                | 2B     | 0.910       | 0.905       | 0.0% / 0.0%     | 1.00 / 1.00                | 0.965           |
+| HemaReport (QLoRA)                        | 2B     | 0.960       | 0.948       | 0.0% / 0.0%     | 1.00 / 1.00                | 0.978           |
+| **HemaReport (merged 16-bit)** (deployed) | 2B     | 0.943       | 0.938       | 0.0% / 0.0%     | 1.00 / 1.00                | 0.983           |
 
 Image classifiers (ResNet-18) output no text: their accuracy is shown in the EN column.
 
@@ -85,10 +85,33 @@ Main findings:
 
 Details: [`results/error_analysis.md`](results/error_analysis.md).
 
+### External check (Raabin-WBC, 10 images)
+
+To probe domain shift, I ran the deployed model on 10 cropped white-blood-cell
+images from [Raabin-WBC](https://www.nature.com/articles/s41598-021-04426-x)
+(2 per class: basophil, eosinophil, lymphocyte, monocyte, neutrophil; random
+draw, seed 42, from the Test-A split). The images are kept in a private dataset;
+only the results are published.
+
+| Language | Correct | 95% CI (Wilson) |
+| -------- | ------- | --------------- |
+| EN       | 3 / 10  | 11-60%          |
+| FR       | 4 / 10  | 17-69%          |
+
+Neutrophils were recognised (2/2 in both languages). Lymphocytes and monocytes
+were never recognised, and the model never abstained: it answered with classes
+that were not in this test (platelet, erythroblast, immature granulocyte) and
+wrote a report consistent with the wrong class. A likely cause is stain and
+acquisition differences between the training source (BloodMNIST) and Raabin-WBC;
+this was not tested. With 10 images this is an indicative check, not a
+benchmark. It covers 5 of the 8 classes (no erythroblast, immature granulocyte
+or platelet source was found). Raabin-WBC is cited as the source; its preprint
+states CC BY-NC 4.0.
+
 ## Limitations
 
 - **Small, single-source data.** 1,200 training images from one dataset, one staining protocol, 224x224. Test accuracy says little about other microscopes, stains or magnifications.
-- **External images fail.** In informal checks on a few web images with a different stain, the two images with a known class were both wrong (a monocyte predicted as erythroblast, an eosinophil as basophil), and a full-field smear with many cells gave an unrelated class. The model has no way to say "I do not know".
+- **External images fail.** On 10 cropped white blood cells from another source (Raabin-WBC), the deployed model gets 3/10 (EN) and 4/10 (FR) right; see "External check" above. Earlier informal checks on a few web images with a different stain also failed. The model has no way to say "I do not know".
 - **One training run.** One seed, 400 test images (about +-2.3 points). Differences smaller than that, such as between the 4-bit adapter and the merged model, are not significant.
 - **Reports are a learned style.** The teacher saw the true label, so the report text reflects the class, not an independent reading of the image. The morphological fidelity analysis ([`results/morph_fidelity.json`](results/morph_fidelity.json)) compares reports with class signatures taken from the teacher's own reports, so it inherits that style.
 - **Training image size.** The images are 224x224, while Unsloth reported a default size of 512 for this model. The evaluation uses 224 for every model and was not repeated at 512.
@@ -123,6 +146,6 @@ Training, ablation, merge and generation run in the numbered notebooks of [`note
 
 ## Acknowledgements and citations
 
-- BloodMNIST is part of MedMNIST v2: J. Yang et al., *MedMNIST v2 - A large-scale lightweight benchmark for 2D and 3D biomedical image classification*, Scientific Data, 2023. The images come from A. Acevedo et al., *A dataset of microscopic peripheral blood cell images for development of automatic recognition systems*, Data in Brief, 2020 (CC BY 4.0).
+- BloodMNIST is part of MedMNIST v2: J. Yang et al., _MedMNIST v2 - A large-scale lightweight benchmark for 2D and 3D biomedical image classification_, Scientific Data, 2023. The images come from A. Acevedo et al., _A dataset of microscopic peripheral blood cell images for development of automatic recognition systems_, Data in Brief, 2020 (CC BY 4.0).
 - Base model Qwen3.5-2B; teacher model Gemma 4 through the Gemini API.
 - Fine-tuning code adapted from the [Unsloth](https://github.com/unslothai/unsloth) Qwen3.5 vision notebook (LGPL-3.0).
