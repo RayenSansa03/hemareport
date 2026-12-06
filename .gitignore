@@ -25,3 +25,5 @@ __pycache__/
 hemareport_images.zip
 data/sft/
 data/reports/
+
+data/external/
