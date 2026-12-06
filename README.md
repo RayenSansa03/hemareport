@@ -27,6 +27,8 @@ The same image with the French prompt returns the same class and a report in Fre
 
 ## Demo
 
+![HemaReport demo](docs/demo.gif)
+
 - Hugging Face Space: https://huggingface.co/spaces/rayensn/hemareport
 - Tab **Examples**: 18 precomputed test images (16 correct, 2 failures shown on purpose), EN or FR.
 - Tab **Try an image**: runs the real model (merged 16-bit) on your own image.
