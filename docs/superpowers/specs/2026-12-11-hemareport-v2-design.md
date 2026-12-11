@@ -99,3 +99,17 @@ under a seed, confidence score on the class names, threshold logic. Model runs h
 - Where code lives: new `src/train/` and `src/eval/` modules rather than only notebooks.
 - Whether to run a second seed.
 - How `uncertain` is shown in the demo Space.
+
+## Update 2026-12-11: first v1 results change the plan
+
+v1 scored on the external set (notebook 11): sealed test 0.320 EN (48/150) and 0.373 FR (56/150),
+barely above the 20 % chance level of 5 classes; BloodMNIST test 0.943 / 0.938 (unchanged).
+The three colour shifts (per-channel gains) did **not** hurt v1 (0.94-0.95 on the shifted images),
+so a global colour cast does not explain the failure. Looking at the images: in Raabin-WBC the cell
+is much smaller in the frame (575 px images, many red cells around it) and the nuclei are magenta
+rather than blue-violet.
+
+Decision (user, 2026-12-11): before training v2, test the scale hypothesis with a zoom-out
+diagnostic (`zoomout70`, `zoomout50`: the BloodMNIST image shrunk into the centre of the frame on a
+flat background colour). If v1 drops on these, the v2 augmentation must include scale / zoom, not
+only colour. The augmentation design (Design section) is on hold until that result is in.
