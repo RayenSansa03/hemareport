@@ -113,3 +113,28 @@ Decision (user, 2026-12-11): before training v2, test the scale hypothesis with 
 diagnostic (`zoomout70`, `zoomout50`: the BloodMNIST image shrunk into the centre of the frame on a
 flat background colour). If v1 drops on these, the v2 augmentation must include scale / zoom, not
 only colour. The augmentation design (Design section) is on hold until that result is in.
+
+## Update 2026-12-14: zoom-out result and final v2 augmentation
+
+Zoom-out diagnostic on v1 (80 BloodMNIST test images per row, notebook 11):
+
+| Shift | EN | FR |
+|---|---|---|
+| colour (warm / cool / magenta) | 0.94-0.95 | 0.95 |
+| zoomout70 | 0.850 | 0.812 |
+| zoomout50 | 0.713 | 0.700 |
+
+Scale is a real weakness of v1 (about -10 to -14 points at 70 %, -24 points at 50 %; about +-10
+points of uncertainty with 80 images), but it does not explain all of the 0.32 on Raabin-WBC.
+Colour alone would not have fixed it.
+
+Decision (user, 2026-12-14): v2 augmentation = zoom-out + colour. Each training image is
+augmented once, deterministically (seed 42, key `<idx>:<lang>`):
+- zoom-out with probability 0.7, scale drawn in [0.4, 1.0], flat plasma-coloured background
+  (same function as the diagnostic, `src.train.augment.zoom_out`);
+- colour / blur / noise with probability 0.8, hue range widened to +-30 degrees (my call: Raabin
+  nuclei are magenta, BloodMNIST ones blue-violet; not a measured value).
+Everything else in training is unchanged from v1.
+
+Caveat: the training zoom-out is the same transform as the diagnostic zoom-out, so v2 will improve
+on the diagnostic almost by construction. Only the sealed Raabin-WBC test counts to judge v2.

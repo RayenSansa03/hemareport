@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from src.train.augment import AugmentConfig, augment_image
+from src.train.augment import AugmentConfig, augment_image, zoom_out
 
 
 def textured(size=224, seed=0) -> Image.Image:
@@ -36,7 +36,7 @@ def test_seed_changes_output():
 
 def test_p_zero_is_identity():
     img = textured()
-    out = augment_image(img, key="k", seed=42, config=AugmentConfig(p=0.0))
+    out = augment_image(img, key="k", seed=42, config=AugmentConfig(p=0.0, zoom_prob=0.0))
     assert np.array_equal(np.array(out), np.array(img))
 
 
@@ -67,3 +67,35 @@ def test_non_rgb_input_is_converted():
     gray = Image.new("L", (32, 32), 128)
     out = augment_image(gray, key="k", seed=1, config=AugmentConfig(p=1.0))
     assert out.mode == "RGB"
+
+
+# ---- zoom-out (scale) augmentation ----
+def test_zoom_out_scale_one_is_identity():
+    img = textured()
+    assert np.array_equal(np.array(zoom_out(img, 1.0)), np.array(img))
+
+
+def test_zoom_out_matches_augment_when_scale_is_fixed():
+    img = textured()
+    cfg = AugmentConfig(p=0.0, zoom_prob=1.0, zoom_scale=(0.5, 0.5))
+    assert np.array_equal(np.array(augment_image(img, key="k", seed=1, config=cfg)),
+                          np.array(zoom_out(img, 0.5)))
+
+
+def test_zoom_prob_zero_never_zooms():
+    img = textured()
+    cfg = AugmentConfig(p=0.0, zoom_prob=0.0)
+    for i in range(10):
+        assert np.array_equal(np.array(augment_image(img, key=str(i), seed=1, config=cfg)), np.array(img))
+
+
+def test_zoom_scales_vary_between_images():
+    img = textured(size=100)
+    cfg = AugmentConfig(p=0.0, zoom_prob=1.0, zoom_scale=(0.4, 1.0))
+    outs = {augment_image(img, key=str(i), seed=3, config=cfg).tobytes() for i in range(20)}
+    assert len(outs) > 5  # different scales give different images
+
+
+def test_defaults_match_the_design():
+    cfg = AugmentConfig()
+    assert cfg.zoom_prob == 0.7 and cfg.zoom_scale == (0.4, 1.0) and cfg.hue_deg == 30.0
