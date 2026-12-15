@@ -87,33 +87,94 @@ Main findings:
 
 Details: [`results/error_analysis.md`](results/error_analysis.md).
 
-### External check (Raabin-WBC, 10 images)
+### External check (Raabin-WBC, 250 images)
 
-To probe domain shift, I ran the deployed model on 10 cropped white-blood-cell
-images from [Raabin-WBC](https://www.nature.com/articles/s41598-021-04426-x)
-(2 per class: basophil, eosinophil, lymphocyte, monocyte, neutrophil; random
-draw, seed 42, from the Test-A split). The images are kept in a private dataset;
-only the results are published.
+To probe domain shift, I ran the model on cropped white-blood-cell images from
+[Raabin-WBC](https://www.nature.com/articles/s41598-021-04426-x) (Test-A split):
+50 per class for 5 classes (basophil, eosinophil, lymphocyte, monocyte,
+neutrophil), random draw with seed 42. They are split per class into 100
+**calibration** images (used only to choose an abstention threshold) and 150
+**sealed test** images (never used for training or for any choice). The images
+are kept in a private dataset; only the results are published. No erythroblast,
+immature granulocyte or platelet source was found, so 3 of the 8 classes are
+not covered. Raabin-WBC is cited as the source; its preprint states CC BY-NC 4.0.
+An earlier 10-image check (3/10 EN, 4/10 FR) is superseded by this one.
 
-| Language | Correct | 95% CI (Wilson) |
-| -------- | ------- | --------------- |
-| EN       | 3 / 10  | 11-60%          |
-| FR       | 4 / 10  | 17-69%          |
+| Model | EN accuracy (95% CI) | FR accuracy (95% CI) |
+| ----- | -------------------- | -------------------- |
+| v1 (deployed) | 0.320 (0.25-0.40), 48/150 | 0.373 (0.30-0.45), 56/150 |
+| v2 (augmented) | 0.300 (0.23-0.38), 45/150 | 0.307 (0.24-0.38), 46/150 |
 
-Neutrophils were recognised (2/2 in both languages). Lymphocytes and monocytes
-were never recognised, and the model never abstained: it answered with classes
-that were not in this test (platelet, erythroblast, immature granulocyte) and
-wrote a report consistent with the wrong class. A likely cause is stain and
-acquisition differences between the training source (BloodMNIST) and Raabin-WBC;
-this was not tested. With 10 images this is an indicative check, not a
-benchmark. It covers 5 of the 8 classes (no erythroblast, immature granulocyte
-or platelet source was found). Raabin-WBC is cited as the source; its preprint
-states CC BY-NC 4.0.
+Chance level is 20% (5 classes). On these images the model is right about one
+time in three. The errors are systematic: in English, 41 of the 50 eosinophils are
+called neutrophils, lymphocytes become platelets or erythroblasts, and monocytes
+become neutrophils or platelets. The model also answers with classes that are not
+in this test and writes a report consistent with the wrong class.
+
+### What I tried for v2, and why it did not work
+
+My first guess was a colour problem, since Raabin nuclei are magenta and
+BloodMNIST nuclei blue-violet. I tested it on 80 BloodMNIST test images with
+per-channel colour casts (warm, cool, magenta): v1 stayed at 0.94-0.95, so a
+global colour cast does not explain the failure. In Raabin the cell is also much
+smaller in the frame, so I shrank the BloodMNIST images into the centre of the
+frame (70% and 50% of the width). There v1 dropped: 0.95 to 0.85 and 0.71 in
+English, 0.95 to 0.81 and 0.70 in French (about +-10 points of uncertainty with
+80 images). Scale is a real weakness of v1.
+
+v2 is the same training run (same data, hyper-parameters and seed) with each
+training image augmented once, with a seeded zoom-out (scale 0.4-1.0, probability
+0.7) and colour, blur and noise changes (probability 0.8). It fixes the
+diagnostic it was trained for: 0.96 at 70% and 0.93-0.94 at 50% in both languages.
+That is expected, because training and diagnostic use the same transform. It
+does **not** help on Raabin-WBC, and it costs accuracy at home:
+
+| | v1 EN / FR | v2 EN / FR | Paired exact McNemar |
+| - | ---------- | ---------- | -------------------- |
+| Raabin sealed test | 0.320 / 0.373 | 0.300 / 0.307 | EN p = 0.45, FR p = 0.006 |
+| BloodMNIST test | 0.943 / 0.938 | 0.915 / 0.910 | EN p = 0.027, FR p = 0.061 |
+
+v1 is the better model on both, and the Raabin predictions of v1 and v2 are
+nearly the same. Four paired tests were run without correction, so the single
+p = 0.027 should be read with care. The success criteria written before
+training (v2 beats v1 on the sealed test, in-domain accuracy within about 2
+points) are **not met**, so v1 stays deployed. My reading, not tested: the
+model relies on cues specific to BloodMNIST (acquisition, stain, background)
+rather than on cell morphology, and neither scale nor colour augmentation
+changes that. Training on a few Raabin images would probably help, but it would
+turn this into a different project (no longer trained on BloodMNIST only).
+
+### Abstention
+
+A post-hoc rule, with no retraining: the model scores the 8 class names for each
+image (sum of the log-probabilities of `LABEL: <class>`, softmax over the 8
+classes) and answers `uncertain` when the top probability is below a threshold.
+The threshold is chosen on the 100 Raabin calibration images and the BloodMNIST
+validation set so that at least 90% of validation images are answered; it never
+sees the sealed test. The class chosen by the scores agrees with the generated
+label on 98.8-100% of images in every part. The demo does not use abstention yet.
+
+| v1 + abstention | EN | FR |
+| --------------- | -- | -- |
+| Raabin sealed test: share answered | 0.55 (82/150) | 0.61 (91/150) |
+| Raabin sealed test: accuracy when answering | 0.415 | 0.396 |
+| BloodMNIST test: share answered | 0.82 (328/400) | 0.86 (343/400) |
+| BloodMNIST test: accuracy when answering | 0.994 | 0.985 |
+
+On BloodMNIST this is useful: when the model answers, it is right 98-99% of the
+time, and it keeps quiet on 14-18% of the images (a smaller share than 90%
+answered: the threshold was set on only 80 validation images). On Raabin it
+helps only a little: accuracy rises from 0.32 to 0.42 (EN) among the images it
+answers, but more than half of those answers are still wrong. Abstention does
+not make the model reliable on another source. v2 + abstention gives the same
+numbers (0.42 on Raabin, 0.99 in-domain), so retraining brought nothing here.
+The raw scores are in `results/scores/`, the full table in
+[`results/v2_table.md`](results/v2_table.md).
 
 ## Limitations
 
 - **Small, single-source data.** 1,200 training images from one dataset, one staining protocol, 224x224. Test accuracy says little about other microscopes, stains or magnifications.
-- **External images fail.** On 10 cropped white blood cells from another source (Raabin-WBC), the deployed model gets 3/10 (EN) and 4/10 (FR) right; see "External check" above. Earlier informal checks on a few web images with a different stain also failed. The model has no way to say "I do not know".
+- **External images fail.** On 250 cropped white blood cells from another source (Raabin-WBC), the deployed model gets 0.32 (EN) and 0.37 (FR) right on the 150 sealed ones, against 0.94 at home; see "External check" above. Colour and scale augmentation (v2) did not fix it. Abstention removes some of the wrong answers but not most. Earlier informal checks on a few web images with a different stain also failed.
 - **One training run.** One seed, 400 test images (about +-2.3 points). Differences smaller than that, such as between the 4-bit adapter and the merged model, are not significant.
 - **Reports are a learned style.** The teacher saw the true label, so the report text reflects the class, not an independent reading of the image. The morphological fidelity analysis ([`results/morph_fidelity.json`](results/morph_fidelity.json)) compares reports with class signatures taken from the teacher's own reports, so it inherits that style.
 - **Training image size.** The images are 224x224, while Unsloth reported a default size of 512 for this model. The evaluation uses 224 for every model and was not repeated at 512.
@@ -135,6 +196,12 @@ python -m src.eval.metrics --pred-en results/preds/hemareport_merged16_en.jsonl 
   --out results/hemareport_merged16.json --model-name "HemaReport (merged 16-bit)" --params 2B
 python -m src.eval.compare_models --a hemareport --b hemareport_novision
 python -m src.eval.benchmark_table
+```
+
+The v2 work: `notebooks/11_score_model.ipynb` scores a model (reports and class log-probabilities, Raabin parts and shifts), `12_train_v2_augment.ipynb` and `13_merge_v2.ipynb` train and merge v2. After putting the score files in `results/scores/`:
+
+```bash
+python -m src.eval.v2_report --v1 hemareport_merged16 --v2 hemareport_v2_merged16
 ```
 
 Training, ablation, merge and generation run in the numbered notebooks of [`notebooks/`](notebooks/) on a Kaggle T4 (free tier, Internet on, a Hugging Face token stored as a Kaggle secret).

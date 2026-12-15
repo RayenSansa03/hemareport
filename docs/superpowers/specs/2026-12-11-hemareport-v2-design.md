@@ -138,3 +138,17 @@ Everything else in training is unchanged from v1.
 
 Caveat: the training zoom-out is the same transform as the diagnostic zoom-out, so v2 will improve
 on the diagnostic almost by construction. Only the sealed Raabin-WBC test counts to judge v2.
+
+## Result 2026-12-15: v2 does not meet the criteria
+
+Sealed Raabin test (150 images): v1 0.320 EN / 0.373 FR, v2 0.300 / 0.307 (McNemar EN p = 0.45,
+FR p = 0.006 in favour of v1). BloodMNIST test: v1 0.943 / 0.938, v2 0.915 / 0.910 (EN p = 0.027,
+FR p = 0.061). v2 fixes the zoom-out diagnostic (0.96 / 0.93-0.94) but not Raabin. v1 and v2 make
+nearly the same errors (eosinophil to neutrophil, lymphocyte to platelet / erythroblast).
+Criteria not met: v2 does not beat v1 externally, in-domain loss is about 3 points (limit 2).
+Abstention (threshold from calibration + validation): Raabin accuracy when answering 0.415 / 0.396
+at coverage 0.55 / 0.61; BloodMNIST test 0.994 / 0.985 at coverage 0.82 / 0.86 (the 0.90
+coverage holds on the 80 validation images only). v2 + abstention gives the same numbers.
+Decision (user, 2026-12-15): keep v1 deployed, report as-is in the README; training with Raabin
+images is a possible, separate project. Note: the earlier chat summary said "about 10 % abstention"
+in-domain; the measured test value is 14-18 %.
