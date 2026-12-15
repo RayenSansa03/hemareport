@@ -122,3 +122,48 @@ def test_apply_abstention_above_and_below():
     assert dropped["pred_final"] == "uncertain"
     assert dropped["output_final"] == UNCERTAIN_TEXT["fr"]
     assert "answered" not in record  # input is not mutated
+
+
+# ---- demo: one decision from the class log-probabilities ----
+def test_decide_answers_above_threshold():
+    from src.eval.abstain import decide
+
+    d = decide(logprobs(monocyte=-0.01), threshold=0.9)
+    assert d["best"] == "monocyte" and d["answered"] is True
+    assert d["confidence"] > 0.9
+
+
+def test_decide_abstains_below_threshold():
+    from src.eval.abstain import decide
+
+    d = decide(logprobs(monocyte=-1.0, lymphocyte=-1.1), threshold=0.95)
+    assert d["answered"] is False
+    assert d["best"] == "monocyte"  # kept, so the demo can say what it would have answered
+
+
+def test_decide_equal_to_threshold_answers():
+    from src.eval.abstain import decide
+
+    conf = confidence(logprobs(monocyte=-0.5))[1]
+    assert decide(logprobs(monocyte=-0.5), threshold=conf)["answered"] is True
+
+
+def test_load_thresholds_reads_both_languages(tmp_path):
+    import json
+
+    from src.eval.abstain import load_thresholds
+
+    path = tmp_path / "abstention.json"
+    path.write_text(json.dumps({"thresholds": {"en": 0.9, "fr": 0.8}}), encoding="utf-8")
+    assert load_thresholds(path) == {"en": 0.9, "fr": 0.8}
+
+
+def test_load_thresholds_rejects_missing_language(tmp_path):
+    import json
+
+    from src.eval.abstain import load_thresholds
+
+    path = tmp_path / "abstention.json"
+    path.write_text(json.dumps({"thresholds": {"en": 0.9}}), encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_thresholds(path)

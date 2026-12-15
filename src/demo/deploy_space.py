@@ -46,15 +46,23 @@ pillow
 """
 
 
+def stage(out: Path) -> None:
+    """Copy everything the Space needs into `out` (no upload)."""
+    shutil.copy(ROOT / "app" / "app.py", out / "app.py")
+    shutil.copy(ROOT / "app" / "abstention.json", out / "abstention.json")
+    shutil.copytree(ROOT / "app" / "examples", out / "examples")
+    (out / "src" / "eval").mkdir(parents=True)
+    shutil.copy(ROOT / "src" / "common.py", out / "src" / "common.py")
+    for name in ("abstain.py", "class_scoring.py"):
+        shutil.copy(ROOT / "src" / "eval" / name, out / "src" / "eval" / name)
+    (out / "README.md").write_text(README, encoding="utf-8")
+    (out / "requirements.txt").write_text(REQUIREMENTS, encoding="utf-8")
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
-        shutil.copy(ROOT / "app" / "app.py", out / "app.py")
-        shutil.copytree(ROOT / "app" / "examples", out / "examples")
-        (out / "src").mkdir()
-        shutil.copy(ROOT / "src" / "common.py", out / "src" / "common.py")
-        (out / "README.md").write_text(README, encoding="utf-8")
-        (out / "requirements.txt").write_text(REQUIREMENTS, encoding="utf-8")
+        stage(out)
 
         api = HfApi(token=os.environ.get("HF_TOKEN"))
         api.upload_folder(

@@ -4,6 +4,7 @@ The confidence is the probability of the predicted class among the 8 classes,
 computed from the class log-probabilities (see class_scoring.score_classes).
 This is a post-hoc wrapper: it needs no retraining.
 """
+import json
 import math
 
 from src.common import CLASSES
@@ -96,3 +97,19 @@ def apply_abstention(record: dict, threshold: float) -> dict:
     out["pred_final"] = record["pred"] if answered else "uncertain"
     out["output_final"] = record["output"] if answered else UNCERTAIN_TEXT[record["lang"]]
     return out
+
+
+def decide(logprobs: dict, threshold: float) -> dict:
+    """One live decision: the best class, its confidence, and whether the model answers."""
+    best, conf = confidence(logprobs)
+    return {"best": best, "confidence": conf, "answered": conf >= threshold}
+
+
+def load_thresholds(path) -> dict:
+    """{'en': t, 'fr': t} from a JSON file shaped {"thresholds": {"en": ..., "fr": ...}}."""
+    with open(path, encoding="utf-8") as f:
+        thresholds = json.load(f).get("thresholds", {})
+    missing = [lang for lang in ("en", "fr") if lang not in thresholds]
+    if missing:
+        raise ValueError(f"No abstention threshold for: {missing}")
+    return {lang: float(thresholds[lang]) for lang in ("en", "fr")}

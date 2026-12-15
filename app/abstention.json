@@ -1,0 +1,10 @@
+{
+  "model": "rayensn/hemareport-qwen35-2b-merged (v1)",
+  "rule": "answer when the top class probability (softmax over the 8 class log-probabilities) >= threshold",
+  "chosen_on": "100 Raabin-WBC calibration images + BloodMNIST validation (>= 90 % of validation answered); never the sealed test",
+  "caveat": "calibrated on images fed at their native size; the demo resizes uploads to 224x224",
+  "thresholds": {
+    "en": 0.9571203460206149,
+    "fr": 0.8962244980172287
+  }
+}

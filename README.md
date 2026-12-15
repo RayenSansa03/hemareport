@@ -152,7 +152,7 @@ classes) and answers `uncertain` when the top probability is below a threshold.
 The threshold is chosen on the 100 Raabin calibration images and the BloodMNIST
 validation set so that at least 90% of validation images are answered; it never
 sees the sealed test. The class chosen by the scores agrees with the generated
-label on 98.8-100% of images in every part. The demo does not use abstention yet.
+label on 98.8-100% of images in every part. The "Try an image" tab of the demo applies it with the v1 thresholds ([`app/abstention.json`](app/abstention.json)), as an option that can be switched off; the precomputed examples tab does not show it. The thresholds were calibrated on images fed at their native size, while the demo resizes uploads to 224x224.
 
 | v1 + abstention | EN | FR |
 | --------------- | -- | -- |
